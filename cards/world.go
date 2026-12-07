@@ -14,6 +14,7 @@ const (
 	depthY  = 13.0
 	worldW  = 840.0
 	textTop = 112.0
+	waterZ  = 0.45
 )
 
 type rgb struct{ r, g, b float64 }
@@ -32,8 +33,6 @@ func (c rgb) shade(f float64) string {
 type material struct {
 	top, side rgb
 	strip     *rgb
-	opacity   float64
-	smooth    bool
 }
 
 var (
@@ -47,7 +46,7 @@ var (
 	mSand    = material{top: hex("#e0d39a"), side: hex("#cdbf83")}
 	mLog     = material{top: hex("#a5814f"), side: hex("#6b5130")}
 	mLeaves  = material{top: hex("#3f8f2a"), side: hex("#357a23")}
-	mWater   = material{top: hex("#3f76e4"), side: hex("#2f5fc4"), opacity: 0.9, smooth: true}
+	mWater   = material{top: hex("#3f76e4"), side: hex("#2f5fc4")}
 )
 
 type column struct {
@@ -82,7 +81,7 @@ func hash(a, b int) int {
 func buildColumn(d day, w, best int) column {
 	h := levelHeight(d.Level)
 	if h == 0 {
-		return column{water: true, height: 0.8}
+		return column{water: true, height: waterZ}
 	}
 	if d.Count == best && best > 0 {
 		h = 5
@@ -159,62 +158,82 @@ func drawWorld(cal *calendar) string {
 	pt := func(x, r, z float64) string {
 		return fmt.Sprintf("%.1f,%.1f", ox+x*cellW+r*depthX, oy-z*cellH-r*depthY)
 	}
-	poly := func(b *strings.Builder, fill string, opacity float64, smooth bool, pts ...string) {
-		attr := ""
-		if smooth {
-			attr += ` class="n"`
-		}
-		if opacity > 0 && opacity < 1 {
-			attr += fmt.Sprintf(` fill-opacity="%.2f"`, opacity)
-		}
-		fmt.Fprintf(b, `<polygon points="%s" fill="%s"%s/>`, strings.Join(pts, " "), fill, attr)
+	poly := func(b *strings.Builder, fill string, pts ...string) {
+		fmt.Fprintf(b, `<polygon points="%s" fill="%s"/>`, strings.Join(pts, " "), fill)
+	}
+	isWater := func(w, r int) bool {
+		return w >= 0 && w < weeks && r >= 0 && r <= 6 && cols[w][r] != nil && cols[w][r].water
 	}
 	cube := func(b *strings.Builder, w, r int, z0, z1 float64, m material, cull bool) {
 		fw, fr := float64(w), float64(r)
-		front := !cull || heightAt(w, r-1) < z1
-		right := !cull || heightAt(w+1, r) < z1
-		if front {
-			poly(b, m.side.shade(0.84), m.opacity, m.smooth, pt(fw, fr, z0), pt(fw+1, fr, z0), pt(fw+1, fr, z1), pt(fw, fr, z1))
+		side := func(shade float64, from float64, a, c func(z float64) string) {
+			if from >= z1 {
+				return
+			}
+			poly(b, m.side.shade(shade), a(from), c(from), c(z1), a(z1))
 			if m.strip != nil {
 				zs := z1 - (z1-z0)*0.25
-				poly(b, m.strip.shade(0.84), 0, false, pt(fw, fr, zs), pt(fw+1, fr, zs), pt(fw+1, fr, z1), pt(fw, fr, z1))
+				poly(b, m.strip.shade(shade), a(zs), c(zs), c(z1), a(z1))
 			}
 		}
-		if right {
-			poly(b, m.side.shade(0.64), m.opacity, m.smooth, pt(fw+1, fr, z0), pt(fw+1, fr+1, z0), pt(fw+1, fr+1, z1), pt(fw+1, fr, z1))
-			if m.strip != nil {
-				zs := z1 - (z1-z0)*0.25
-				poly(b, m.strip.shade(0.64), 0, false, pt(fw+1, fr, zs), pt(fw+1, fr+1, zs), pt(fw+1, fr+1, z1), pt(fw+1, fr, z1))
+		if !cull || heightAt(w, r-1) < z1 {
+			from := z0
+			if cull && isWater(w, r-1) {
+				from = math.Max(z0, waterZ)
 			}
+			side(0.84, from, func(z float64) string { return pt(fw, fr, z) }, func(z float64) string { return pt(fw+1, fr, z) })
 		}
-		light := 1.0
-		if m.smooth {
-			light = 0.97 + float64(hash(w, r)%7)*0.01
+		if !cull || heightAt(w+1, r) < z1 {
+			from := z0
+			if cull && isWater(w+1, r) {
+				from = math.Max(z0, waterZ)
+			}
+			side(0.64, from, func(z float64) string { return pt(fw+1, fr, z) }, func(z float64) string { return pt(fw+1, fr+1, z) })
 		}
-		poly(b, m.top.shade(light), m.opacity, m.smooth, pt(fw, fr, z1), pt(fw+1, fr, z1), pt(fw+1, fr+1, z1), pt(fw, fr+1, z1))
+		poly(b, m.top.shade(1), pt(fw, fr, z1), pt(fw+1, fr, z1), pt(fw+1, fr+1, z1), pt(fw, fr+1, z1))
 	}
+
+	first, last := 7, 0
+	for r := 0; r < 7; r++ {
+		if cols[0][r] != nil && r < first {
+			first = r
+		}
+		if cols[weeks-1][r] != nil {
+			last = r + 1
+		}
+	}
+	n, s, k, L := float64(weeks), float64(first), float64(last), waterZ
 
 	var b strings.Builder
 	svgOpen(&b, worldW, math.Ceil(height), "Contributions")
 	b.WriteString(`<style>
 polygon{stroke:#000;stroke-opacity:.14;stroke-width:.6;stroke-linejoin:round}
-.n{stroke:none}
+.sea polygon{stroke:none}
 .t{font-family:` + fontFamily + `}
 .w{animation:rise .6s cubic-bezier(.2,.8,.3,1) both}
+.sea{animation:fade .8s ease-out both}
 @keyframes rise{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.w{animation:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.w,.sea{animation:none}}
 </style>`)
+
+	front := mWater.side.shade(0.84)
+	right := mWater.side.shade(0.64)
+	b.WriteString(`<g class="sea">`)
+	poly(&b, front, pt(0, s, 0), pt(1, s, 0), pt(1, s, L), pt(0, s, L))
+	poly(&b, front, pt(1, 0, 0), pt(n, 0, 0), pt(n, 0, L), pt(1, 0, L))
+	poly(&b, right, pt(n, 0, 0), pt(n, k, 0), pt(n, k, L), pt(n, 0, L))
+	poly(&b, right, pt(n-1, k, 0), pt(n-1, 7, 0), pt(n-1, 7, L), pt(n-1, k, L))
+	poly(&b, mWater.top.shade(1), pt(0, s, L), pt(1, s, L), pt(1, 0, L), pt(n, 0, L), pt(n, k, L), pt(n-1, k, L), pt(n-1, 7, L), pt(0, 7, L))
+	b.WriteString(`</g>`)
 
 	for r := 6; r >= 0; r-- {
 		for w := 0; w < weeks; w++ {
 			c := cols[w][r]
-			if c == nil {
+			if c == nil || c.water {
 				continue
 			}
 			fmt.Fprintf(&b, `<g class="w" style="animation-delay:%dms">`, w*22+(6-r)*30)
-			if c.water {
-				cube(&b, w, r, 0, c.height, mWater, true)
-			}
 			for z, m := range c.blocks {
 				cube(&b, w, r, float64(z), float64(z+1), m, true)
 			}
