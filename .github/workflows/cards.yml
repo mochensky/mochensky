@@ -1,0 +1,65 @@
+name: Profile cards
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Stats
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: stats
+          options: username=mochensky&show_icons=true&include_all_commits=true&hide_border=true&bg_color=00000000&title_color=00ADD8&text_color=8b949e&icon_color=00ADD8
+          path: dist/stats.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Top languages
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: top-langs
+          options: username=mochensky&layout=compact&langs_count=8&hide_border=true&bg_color=00000000&title_color=00ADD8&text_color=8b949e&icon_color=00ADD8
+          path: dist/top-langs.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Snake
+        uses: Platane/snk/svg-only@v3
+        with:
+          github_user_name: mochensky
+          outputs: |
+            dist/snake.svg
+            dist/snake-dark.svg?palette=github-dark
+
+      # snk has no option to hide the progress bar under the grid, so remove
+      # its rects and crop the empty space they leave.
+      - name: Remove snake progress bar
+        shell: python
+        run: |
+          import re
+          for path in ("dist/snake.svg", "dist/snake-dark.svg"):
+              s = open(path, encoding="utf-8").read()
+              s = re.sub(r'<rect class="u [^>]*/>', "", s)
+              def crop(m):
+                  x, y, w, h = map(float, m.group(1).split())
+                  return 'viewBox="%g %g %g %g" width="%g" height="%g"' % (x, y, w, h - 32, w, h - 32)
+              s = re.sub(r'viewBox="([^"]+)" width="[^"]+" height="[^"]+"', crop, s, count=1)
+              open(path, "w", encoding="utf-8").write(s)
+
+      # The cards live on the "output" branch, which is rewritten as a single
+      # commit every run, so main keeps only the author's own commits.
+      - name: Publish to output branch
+        uses: crazy-max/ghaction-github-pages@v4
+        with:
+          target_branch: output
+          build_dir: dist
+          commit_message: Update profile cards
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
