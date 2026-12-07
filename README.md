@@ -109,18 +109,19 @@ I write all kinds of things: backends, bots, websites, apps, game mods and small
   <a href="https://www.last.fm/user/mochensky"><img src="https://lastfm-recently-played.vercel.app/api?user=mochensky&count=1&width=460&theme=transparent&header=0&accent_color=00ADD8" alt="Last played on Last.fm" /></a>
 </div>
 
+## Activity
+
+<div align="center">
+  <img width="100%" src="https://raw.githubusercontent.com/mochensky/mochensky/output/activity.svg" alt="Recent activity" />
+</div>
+
 ## Stats
 
 <div align="center">
 
+<img width="100%" src="https://raw.githubusercontent.com/mochensky/mochensky/output/world.svg" alt="Contribution world" />
+
 <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stats.svg" alt="GitHub stats" height="170" />
 <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/top-langs.svg" alt="Top languages" height="170" />
-
-<img src="https://streak-stats.demolab.com/?user=mochensky&hide_border=true&background=00000000&ring=00ADD8&fire=00ADD8&currStreakLabel=00ADD8&sideNums=8b949e&currStreakNum=8b949e&sideLabels=8b949e&dates=6e7681&stroke=30363d" alt="Contribution streak" />
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mochensky/mochensky/output/snake-dark.svg" />
-  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/snake.svg" alt="Contribution snake" />
-</picture>
 
 </div>
