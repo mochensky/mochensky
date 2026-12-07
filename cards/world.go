@@ -179,7 +179,7 @@ func drawWorld(cal *calendar) string {
 			poly(b, m.side.shade(shade), a(from), c(from), c(z1), a(z1))
 			if m.strip != nil {
 				zs := z1 - 0.25
-				poly(b, m.strip.shade(shade), a(zs), c(zs), c(z1), a(z1))
+				fmt.Fprintf(b, `<polygon class="s" points="%s" fill="%s"/>`, strings.Join([]string{a(zs), c(zs), c(z1), a(z1)}, " "), m.strip.shade(shade))
 			}
 		}
 		if !cull || heightAt(w, r-1) < z1 {
@@ -205,7 +205,7 @@ func drawWorld(cal *calendar) string {
 	svgOpen(&b, worldW, math.Ceil(height), "Contributions")
 	b.WriteString(`<style>
 polygon{stroke:#000;stroke-opacity:.14;stroke-width:.6;stroke-linejoin:round}
-.sea polygon{stroke:none}
+.sea polygon,.s{stroke:none}
 .sea polygon:nth-child(-n+2){stroke:#000;stroke-opacity:.14;stroke-width:.6}
 .t{font-family:` + fontFamily + `}
 .w{animation:rise .6s cubic-bezier(.2,.8,.3,1) both}
