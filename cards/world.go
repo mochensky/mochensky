@@ -8,10 +8,10 @@ import (
 )
 
 const (
-	cellW   = 14.5
-	cellH   = 14.5
-	depthX  = 6.0
-	depthY  = 13.0
+	cellW   = 13.5
+	cellH   = 13.5
+	depthX  = 10.0
+	depthY  = 11.0
 	worldW  = 840.0
 	textTop = 112.0
 	waterZ  = 0.45
