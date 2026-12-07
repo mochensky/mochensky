@@ -15,6 +15,7 @@ const (
 	worldW  = 840.0
 	textTop = 112.0
 	waterZ  = 0.45
+	baseZ   = 1.2
 )
 
 type rgb struct{ r, g, b float64 }
@@ -129,6 +130,11 @@ func drawWorld(cal *calendar) string {
 			c := buildColumn(d, w, best)
 			cols[w][d.Week] = &c
 		}
+		for r := range cols[w] {
+			if cols[w][r] == nil {
+				cols[w][r] = &column{water: true}
+			}
+		}
 	}
 	heightAt := func(w, r int) float64 {
 		if w < 0 || w >= weeks || r < 0 || r > 6 || cols[w][r] == nil {
@@ -153,7 +159,7 @@ func drawWorld(cal *calendar) string {
 	sceneW := float64(weeks)*cellW + 7*depthX
 	ox := (worldW - sceneW) / 2
 	oy := textTop + math.Max(0, maxZ*cellH+7*depthY-150) + 150
-	height := oy + waterZ*cellH + 16
+	height := oy + (waterZ+baseZ)*cellH + 16
 
 	pt := func(x, r, z float64) string {
 		return fmt.Sprintf("%.1f,%.1f", ox+x*cellW+r*depthX, oy-z*cellH-r*depthY)
@@ -193,22 +199,14 @@ func drawWorld(cal *calendar) string {
 		poly(b, m.top.shade(1), pt(fw, fr, z1), pt(fw+1, fr, z1), pt(fw+1, fr+1, z1), pt(fw, fr+1, z1))
 	}
 
-	first, last := 7, 0
-	for r := 0; r < 7; r++ {
-		if cols[0][r] != nil && r < first {
-			first = r
-		}
-		if cols[weeks-1][r] != nil {
-			last = r + 1
-		}
-	}
-	n, s, k, L := float64(weeks), float64(first), float64(last), -waterZ
+	n, L, B := float64(weeks), -waterZ, -waterZ-baseZ
 
 	var b strings.Builder
 	svgOpen(&b, worldW, math.Ceil(height), "Contributions")
 	b.WriteString(`<style>
 polygon{stroke:#000;stroke-opacity:.14;stroke-width:.6;stroke-linejoin:round}
 .sea polygon{stroke:none}
+.sea polygon:nth-child(-n+2){stroke:#000;stroke-opacity:.14;stroke-width:.6}
 .t{font-family:` + fontFamily + `}
 .w{animation:rise .6s cubic-bezier(.2,.8,.3,1) both}
 .sea{animation:fade .8s ease-out both}
@@ -217,18 +215,12 @@ polygon{stroke:#000;stroke-opacity:.14;stroke-width:.6;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){.w,.sea{animation:none}}
 </style>`)
 
-	front := mWater.side.shade(0.84)
-	right := mWater.side.shade(0.64)
 	b.WriteString(`<g class="sea">`)
-	if first == 0 {
-		poly(&b, front, pt(0, 0, L), pt(n, 0, L), pt(n, 0, 0), pt(0, 0, 0))
-	} else {
-		poly(&b, front, pt(0, s, L), pt(1, s, L), pt(1, s, 0), pt(0, s, 0))
-		poly(&b, front, pt(1, 0, L), pt(n, 0, L), pt(n, 0, 0), pt(1, 0, 0))
-	}
-	poly(&b, right, pt(n, 0, L), pt(n, k, L), pt(n, k, 0), pt(n, 0, 0))
-	poly(&b, right, pt(n-1, k, L), pt(n-1, 7, L), pt(n-1, 7, 0), pt(n-1, k, 0))
-	poly(&b, mWater.top.shade(1), pt(0, s, 0), pt(1, s, 0), pt(1, 0, 0), pt(n, 0, 0), pt(n, k, 0), pt(n-1, k, 0), pt(n-1, 7, 0), pt(0, 7, 0))
+	poly(&b, mStone.side.shade(0.84), pt(0, 0, B), pt(n, 0, B), pt(n, 0, L), pt(0, 0, L))
+	poly(&b, mStone.side.shade(0.64), pt(n, 0, B), pt(n, 7, B), pt(n, 7, L), pt(n, 0, L))
+	poly(&b, mWater.side.shade(0.84), pt(0, 0, L), pt(n, 0, L), pt(n, 0, 0), pt(0, 0, 0))
+	poly(&b, mWater.side.shade(0.64), pt(n, 0, L), pt(n, 7, L), pt(n, 7, 0), pt(n, 0, 0))
+	poly(&b, mWater.top.shade(1), pt(0, 0, 0), pt(n, 0, 0), pt(n, 7, 0), pt(0, 7, 0))
 	b.WriteString(`</g>`)
 
 	for r := 6; r >= 0; r-- {
