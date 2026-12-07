@@ -81,7 +81,7 @@ func hash(a, b int) int {
 func buildColumn(d day, w, best int) column {
 	h := levelHeight(d.Level)
 	if h == 0 {
-		return column{water: true, height: waterZ}
+		return column{water: true, height: 0}
 	}
 	if d.Count == best && best > 0 {
 		h = 5
@@ -153,7 +153,7 @@ func drawWorld(cal *calendar) string {
 	sceneW := float64(weeks)*cellW + 7*depthX
 	ox := (worldW - sceneW) / 2
 	oy := textTop + math.Max(0, maxZ*cellH+7*depthY-150) + 150
-	height := oy + 16
+	height := oy + waterZ*cellH + 16
 
 	pt := func(x, r, z float64) string {
 		return fmt.Sprintf("%.1f,%.1f", ox+x*cellW+r*depthX, oy-z*cellH-r*depthY)
@@ -172,21 +172,21 @@ func drawWorld(cal *calendar) string {
 			}
 			poly(b, m.side.shade(shade), a(from), c(from), c(z1), a(z1))
 			if m.strip != nil {
-				zs := z1 - (z1-z0)*0.25
+				zs := z1 - 0.25
 				poly(b, m.strip.shade(shade), a(zs), c(zs), c(z1), a(z1))
 			}
 		}
 		if !cull || heightAt(w, r-1) < z1 {
 			from := z0
 			if cull && isWater(w, r-1) {
-				from = math.Max(z0, waterZ)
+				from = math.Max(z0, 0)
 			}
 			side(0.84, from, func(z float64) string { return pt(fw, fr, z) }, func(z float64) string { return pt(fw+1, fr, z) })
 		}
 		if !cull || heightAt(w+1, r) < z1 {
 			from := z0
 			if cull && isWater(w+1, r) {
-				from = math.Max(z0, waterZ)
+				from = math.Max(z0, 0)
 			}
 			side(0.64, from, func(z float64) string { return pt(fw+1, fr, z) }, func(z float64) string { return pt(fw+1, fr+1, z) })
 		}
@@ -202,7 +202,7 @@ func drawWorld(cal *calendar) string {
 			last = r + 1
 		}
 	}
-	n, s, k, L := float64(weeks), float64(first), float64(last), waterZ
+	n, s, k, L := float64(weeks), float64(first), float64(last), -waterZ
 
 	var b strings.Builder
 	svgOpen(&b, worldW, math.Ceil(height), "Contributions")
@@ -220,11 +220,15 @@ polygon{stroke:#000;stroke-opacity:.14;stroke-width:.6;stroke-linejoin:round}
 	front := mWater.side.shade(0.84)
 	right := mWater.side.shade(0.64)
 	b.WriteString(`<g class="sea">`)
-	poly(&b, front, pt(0, s, 0), pt(1, s, 0), pt(1, s, L), pt(0, s, L))
-	poly(&b, front, pt(1, 0, 0), pt(n, 0, 0), pt(n, 0, L), pt(1, 0, L))
-	poly(&b, right, pt(n, 0, 0), pt(n, k, 0), pt(n, k, L), pt(n, 0, L))
-	poly(&b, right, pt(n-1, k, 0), pt(n-1, 7, 0), pt(n-1, 7, L), pt(n-1, k, L))
-	poly(&b, mWater.top.shade(1), pt(0, s, L), pt(1, s, L), pt(1, 0, L), pt(n, 0, L), pt(n, k, L), pt(n-1, k, L), pt(n-1, 7, L), pt(0, 7, L))
+	if first == 0 {
+		poly(&b, front, pt(0, 0, L), pt(n, 0, L), pt(n, 0, 0), pt(0, 0, 0))
+	} else {
+		poly(&b, front, pt(0, s, L), pt(1, s, L), pt(1, s, 0), pt(0, s, 0))
+		poly(&b, front, pt(1, 0, L), pt(n, 0, L), pt(n, 0, 0), pt(1, 0, 0))
+	}
+	poly(&b, right, pt(n, 0, L), pt(n, k, L), pt(n, k, 0), pt(n, 0, 0))
+	poly(&b, right, pt(n-1, k, L), pt(n-1, 7, L), pt(n-1, 7, 0), pt(n-1, k, 0))
+	poly(&b, mWater.top.shade(1), pt(0, s, 0), pt(1, s, 0), pt(1, 0, 0), pt(n, 0, 0), pt(n, k, 0), pt(n-1, k, 0), pt(n-1, 7, 0), pt(0, 7, 0))
 	b.WriteString(`</g>`)
 
 	for r := 6; r >= 0; r-- {
@@ -235,7 +239,11 @@ polygon{stroke:#000;stroke-opacity:.14;stroke-width:.6;stroke-linejoin:round}
 			}
 			fmt.Fprintf(&b, `<g class="w" style="animation-delay:%dms">`, w*22+(6-r)*30)
 			for z, m := range c.blocks {
-				cube(&b, w, r, float64(z), float64(z+1), m, true)
+				z0 := float64(z)
+				if z == 0 {
+					z0 = L
+				}
+				cube(&b, w, r, z0, float64(z+1), m, true)
 			}
 			if c.tree {
 				top := float64(len(c.blocks))
