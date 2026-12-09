@@ -89,7 +89,7 @@ func drawContributions(cal *calendar, now time.Time) string {
 		t, _ := time.Parse("2006-01-02", wk[0].Date)
 		m := t.Format("Jan")
 		if m != prevMonth {
-			if prevMonth != "" && w-lastLabel >= 3 && w < weeks-1 {
+			if w-lastLabel >= 3 && w < weeks-1 {
 				fmt.Fprintf(&b, `<text class="t" x="%.1f" y="%g" font-size="12" fill="%s">%s</text>`, gridX+float64(w)*step, gridTop-9, fgColor, m)
 				lastLabel = w
 			}
