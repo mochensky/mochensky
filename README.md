@@ -4,7 +4,7 @@
 
 Software developer, a bit of everything
 
-<a href="https://t.me/mochensky"><img src="https://img.shields.io/badge/Telegram-0e1116?style=for-the-badge&logo=telegram&logoColor=26A5E4" alt="Telegram" /></a>&nbsp;<a href="https://discord.com/users/921107440496443392"><img src="https://img.shields.io/badge/Discord-0e1116?style=for-the-badge&logo=discord&logoColor=5865F2" alt="Discord" /></a>&nbsp;<a href="https://modrinth.com/user/mochensky"><img src="https://img.shields.io/badge/Modrinth-0e1116?style=for-the-badge&logo=modrinth&logoColor=1BD96A" alt="Modrinth" /></a>&nbsp;<a href="https://www.last.fm/user/mochensky"><img src="https://img.shields.io/badge/Last.fm-0e1116?style=for-the-badge&logo=lastdotfm&logoColor=D51007" alt="Last.fm" /></a>
+<a href="https://t.me/mochensky"><img src="https://raw.githubusercontent.com/mochensky/mochensky/output/badge-telegram.svg" height="32" alt="Telegram" /></a>&nbsp;<a href="https://discord.com/users/921107440496443392"><img src="https://raw.githubusercontent.com/mochensky/mochensky/output/badge-discord.svg" height="32" alt="Discord" /></a>&nbsp;<a href="https://www.youtube.com/@mochensky"><img src="https://raw.githubusercontent.com/mochensky/mochensky/output/badge-youtube.svg" height="32" alt="YouTube" /></a>&nbsp;<a href="https://modrinth.com/user/mochensky"><img src="https://raw.githubusercontent.com/mochensky/mochensky/output/badge-modrinth.svg" height="32" alt="Modrinth" /></a>
 
 </div>
 
@@ -24,89 +24,101 @@ I write all kinds of things: backends, bots, websites, apps, game mods and small
 ## Stack
 
 <div align="center">
-  <img src="https://skillicons.dev/icons?i=go" height="40" alt="Go" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-zed.svg" height="40" alt="Zed" />
   <img width="12" />
-  <img src="https://skillicons.dev/icons?i=rust" height="40" alt="Rust" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-vscode.svg" height="40" alt="VS Code" />
   <img width="12" />
-  <img src="https://skillicons.dev/icons?i=py" height="40" alt="Python" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-idea.svg" height="40" alt="IntelliJ IDEA" />
   <img width="12" />
-  <img src="https://skillicons.dev/icons?i=java" height="40" alt="Java" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-pycharm.svg" height="40" alt="PyCharm" />
   <img width="12" />
-  <img src="https://skillicons.dev/icons?i=kotlin" height="40" alt="Kotlin" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-androidstudio.svg" height="40" alt="Android Studio" />
   <img width="12" />
-  <img src="https://skillicons.dev/icons?i=js" height="40" alt="JavaScript" />
-  <img width="12" />
-  <img src="https://skillicons.dev/icons?i=ts" height="40" alt="TypeScript" />
-  <img width="12" />
-  <img src="https://skillicons.dev/icons?i=lua" height="40" alt="Lua" />
-  <img width="12" />
-  <img src="https://skillicons.dev/icons?i=cs" height="40" alt="C#" />
-  <img width="12" />
-  <img src="https://skillicons.dev/icons?i=cpp" height="40" alt="C++" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-visualstudio.svg" height="40" alt="Visual Studio" />
 </div>
 
 ###
 
 <div align="center">
-  <img src="https://skillicons.dev/icons?i=html" height="40" alt="HTML" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-go.svg" height="40" alt="Go" />
   <img width="12" />
-  <img src="https://skillicons.dev/icons?i=css" height="40" alt="CSS" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-rust.svg" height="40" alt="Rust" />
   <img width="12" />
-  <img src="https://skillicons.dev/icons?i=react" height="40" alt="React" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-python.svg" height="40" alt="Python" />
   <img width="12" />
-  <img src="https://skillicons.dev/icons?i=nodejs" height="40" alt="Node.js" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-java.svg" height="40" alt="Java" />
   <img width="12" />
-  <img src="https://skillicons.dev/icons?i=npm" height="40" alt="npm" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-kotlin.svg" height="40" alt="Kotlin" />
   <img width="12" />
-  <img src="https://skillicons.dev/icons?i=sqlite" height="40" alt="SQLite" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-javascript.svg" height="40" alt="JavaScript" />
   <img width="12" />
-  <img src="https://skillicons.dev/icons?i=md" height="40" alt="Markdown" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-typescript.svg" height="40" alt="TypeScript" />
   <img width="12" />
-  <img src="https://skillicons.dev/icons?i=discord" height="40" alt="Discord" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-lua.svg" height="40" alt="Lua" />
+  <img width="12" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-csharp.svg" height="40" alt="C#" />
+  <img width="12" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-cpp.svg" height="40" alt="C++" />
 </div>
 
 ###
 
 <div align="center">
-  <img src="https://skillicons.dev/icons?i=docker" height="40" alt="Docker" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-html.svg" height="40" alt="HTML" />
   <img width="12" />
-  <img src="https://skillicons.dev/icons?i=linux" height="40" alt="Linux" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-css.svg" height="40" alt="CSS" />
   <img width="12" />
-  <img src="https://skillicons.dev/icons?i=windows" height="40" alt="Windows" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-react.svg" height="40" alt="React" />
   <img width="12" />
-  <img src="https://skillicons.dev/icons?i=git" height="40" alt="Git" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-nodejs.svg" height="40" alt="Node.js" />
   <img width="12" />
-  <img src="https://skillicons.dev/icons?i=github" height="40" alt="GitHub" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-npm.svg" height="40" alt="npm" />
   <img width="12" />
-  <img src="https://skillicons.dev/icons?i=githubactions" height="40" alt="GitHub Actions" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-sqlite.svg" height="40" alt="SQLite" />
   <img width="12" />
-  <img src="https://skillicons.dev/icons?i=gradle" height="40" alt="Gradle" />
-  <img width="12" />
-  <img src="https://skillicons.dev/icons?i=maven" height="40" alt="Maven" />
-  <img width="12" />
-  <img src="https://skillicons.dev/icons?i=powershell" height="40" alt="PowerShell" />
-  <img width="12" />
-  <img src="https://skillicons.dev/icons?i=bash" height="40" alt="Bash" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-markdown.svg" height="40" alt="Markdown" />
 </div>
 
 ###
 
 <div align="center">
-  <img src="https://skillicons.dev/icons?i=vscode" height="40" alt="VS Code" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-git.svg" height="40" alt="Git" />
   <img width="12" />
-  <img src="https://skillicons.dev/icons?i=idea" height="40" alt="IntelliJ IDEA" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-github.svg" height="40" alt="GitHub" />
   <img width="12" />
-  <img src="https://skillicons.dev/icons?i=pycharm" height="40" alt="PyCharm" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-githubactions.svg" height="40" alt="GitHub Actions" />
   <img width="12" />
-  <img src="https://skillicons.dev/icons?i=androidstudio" height="40" alt="Android Studio" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-docker.svg" height="40" alt="Docker" />
   <img width="12" />
-  <img src="https://skillicons.dev/icons?i=visualstudio" height="40" alt="Visual Studio" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-gradle.svg" height="40" alt="Gradle" />
+  <img width="12" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-maven.svg" height="40" alt="Maven" />
+  <img width="12" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-bash.svg" height="40" alt="Bash" />
+  <img width="12" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-powershell.svg" height="40" alt="PowerShell" />
+</div>
+
+###
+
+<div align="center">
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-windows.svg" height="40" alt="Windows" />
+  <img width="12" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-linux.svg" height="40" alt="Linux" />
+  <img width="12" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-firefox.svg" height="40" alt="Firefox" />
+  <img width="12" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-zen.svg" height="40" alt="Zen Browser" />
+  <img width="12" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-discord.svg" height="40" alt="Discord" />
+  <img width="12" />
+  <img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stack-telegram.svg" height="40" alt="Telegram" />
 </div>
 
 ## Listening
 
 <div align="center">
-  <a href="https://www.last.fm/user/mochensky"><img src="https://lastfm-recently-played.vercel.app/api?user=mochensky&count=1&width=460&theme=transparent&header=0&accent_color=00ADD8" alt="Last played on Last.fm" /></a>
+  <img width="100%" src="https://raw.githubusercontent.com/mochensky/mochensky/output/listening.svg" alt="Listening on Spotify" />
 </div>
 
 ## Activity
@@ -119,9 +131,6 @@ I write all kinds of things: backends, bots, websites, apps, game mods and small
 
 <div align="center">
 
-<img width="100%" src="https://raw.githubusercontent.com/mochensky/mochensky/output/world.svg" alt="Contribution world" />
-
-<img src="https://raw.githubusercontent.com/mochensky/mochensky/output/stats.svg" alt="GitHub stats" height="170" />
-<img src="https://raw.githubusercontent.com/mochensky/mochensky/output/top-langs.svg" alt="Top languages" height="170" />
+<img width="100%" src="https://raw.githubusercontent.com/mochensky/mochensky/output/stats.svg" alt="Contributions, streaks, stats and languages" />
 
 </div>

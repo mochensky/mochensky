@@ -15,7 +15,15 @@ const (
 
 func main() {
 	out := flag.String("out", "dist", "directory to write the cards to")
+	auth := flag.Bool("spotify-auth", false, "log in to Spotify once and print a refresh token")
 	flag.Parse()
+
+	if *auth {
+		if err := spotifyAuth(); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 
 	if err := os.MkdirAll(*out, 0o755); err != nil {
 		log.Fatal(err)
@@ -39,13 +47,6 @@ func main() {
 		fmt.Println("wrote", name)
 	}
 
-	run("world.svg", func() (string, error) {
-		cal, err := gh.calendar()
-		if err != nil {
-			return "", err
-		}
-		return drawWorld(cal), nil
-	})
 	run("activity.svg", func() (string, error) {
 		items, err := gh.activity(now)
 		if err != nil {
@@ -53,6 +54,39 @@ func main() {
 		}
 		return drawActivity(items), nil
 	})
+
+	run("stats.svg", func() (string, error) {
+		cal, err := gh.calendar()
+		if err != nil {
+			return "", err
+		}
+		p, err := gh.profile()
+		if err != nil {
+			return "", err
+		}
+		return drawStatsSection(cal, p, now), nil
+	})
+
+	if sp := spotifyFromEnv(); sp != nil {
+		run("listening.svg", func() (string, error) {
+			l, err := sp.listening()
+			if err != nil {
+				return "", err
+			}
+			return drawListening(l), nil
+		})
+	} else {
+		log.Print("listening.svg: Spotify secrets are not set, skipping")
+	}
+
+	for _, key := range []string{"telegram", "discord", "youtube", "modrinth"} {
+		run("badge-"+key+".svg", func() (string, error) { return drawBadge(key), nil })
+	}
+	for _, row := range stackIcons {
+		for _, ic := range row {
+			run("stack-"+ic.key+".svg", func() (string, error) { return drawStackIcon(ic), nil })
+		}
+	}
 
 	if failed {
 		os.Exit(1)

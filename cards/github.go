@@ -205,3 +205,120 @@ func (g *github) activity(now time.Time) ([]activityItem, error) {
 	}
 	return items, nil
 }
+
+type language struct {
+	Name  string
+	Color string
+	Size  int
+}
+
+type profile struct {
+	Stars     int
+	Commits   int
+	PRs       int
+	Issues    int
+	Repos     int
+	Followers int
+	Languages []language
+}
+
+func (g *github) profile() (*profile, error) {
+	var res struct {
+		User struct {
+			Followers    struct{ TotalCount int } `json:"followers"`
+			PullRequests struct{ TotalCount int } `json:"pullRequests"`
+			Issues       struct{ TotalCount int } `json:"issues"`
+			Repos        struct {
+				TotalCount int `json:"totalCount"`
+				Nodes      []struct {
+					Stars     int `json:"stargazerCount"`
+					Languages struct {
+						Edges []struct {
+							Size int `json:"size"`
+							Node struct {
+								Name  string `json:"name"`
+								Color string `json:"color"`
+							} `json:"node"`
+						} `json:"edges"`
+					} `json:"languages"`
+				} `json:"nodes"`
+			} `json:"repositories"`
+		} `json:"user"`
+	}
+	err := g.query(`query($login: String!) {
+  user(login: $login) {
+    followers { totalCount }
+    pullRequests { totalCount }
+    issues { totalCount }
+    repositories(first: 100, ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC) {
+      totalCount
+      nodes {
+        stargazerCount
+        languages(first: 10, orderBy: {field: SIZE, direction: DESC}) {
+          edges { size node { name color } }
+        }
+      }
+    }
+  }
+}`, map[string]any{"login": githubUser}, &res)
+	if err != nil {
+		return nil, err
+	}
+	u := res.User
+	p := &profile{
+		Followers: u.Followers.TotalCount,
+		PRs:       u.PullRequests.TotalCount,
+		Issues:    u.Issues.TotalCount,
+		Repos:     u.Repos.TotalCount,
+	}
+	sizes := map[string]*language{}
+	for _, r := range u.Repos.Nodes {
+		p.Stars += r.Stars
+		for _, e := range r.Languages.Edges {
+			l := sizes[e.Node.Name]
+			if l == nil {
+				l = &language{Name: e.Node.Name, Color: e.Node.Color}
+				sizes[e.Node.Name] = l
+			}
+			l.Size += e.Size
+		}
+	}
+	for _, l := range sizes {
+		if l.Color == "" {
+			l.Color = mutedColor
+		}
+		p.Languages = append(p.Languages, *l)
+	}
+	sort.Slice(p.Languages, func(i, j int) bool { return p.Languages[i].Size > p.Languages[j].Size })
+
+	p.Commits, err = g.commitCount()
+	if err != nil {
+		return nil, err
+	}
+	return p, nil
+}
+
+// commitCount counts every public commit authored by the user, across all repositories
+func (g *github) commitCount() (int, error) {
+	req, err := http.NewRequest("GET", "https://api.github.com/search/commits?per_page=1&q=author:"+githubUser, nil)
+	if err != nil {
+		return 0, err
+	}
+	if g.token != "" {
+		req.Header.Set("Authorization", "bearer "+g.token)
+	}
+	req.Header.Set("Accept", "application/vnd.github+json")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return 0, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return 0, fmt.Errorf("commit search: %s", resp.Status)
+	}
+	var res struct {
+		Total int `json:"total_count"`
+	}
+	err = json.NewDecoder(resp.Body).Decode(&res)
+	return res.Total, err
+}
