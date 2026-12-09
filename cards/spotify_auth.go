@@ -13,18 +13,6 @@ import (
 
 const spotifyRedirect = "http://127.0.0.1:8888/callback"
 
-func spotifyFromEnv() *spotify {
-	s := &spotify{
-		clientID:     os.Getenv("SPOTIFY_CLIENT_ID"),
-		clientSecret: os.Getenv("SPOTIFY_CLIENT_SECRET"),
-		refreshToken: os.Getenv("SPOTIFY_REFRESH_TOKEN"),
-	}
-	if s.clientID == "" || s.clientSecret == "" || s.refreshToken == "" {
-		return nil
-	}
-	return s
-}
-
 // spotifyAuth runs the authorization code flow once on this machine and prints
 // the refresh token to store as the SPOTIFY_REFRESH_TOKEN secret
 func spotifyAuth() error {

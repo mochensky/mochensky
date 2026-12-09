@@ -1,0 +1,7 @@
+name = "spotify-now-playing"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+# secrets, set once with `npx wrangler secret put <NAME>`:
+# SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SPOTIFY_REFRESH_TOKEN

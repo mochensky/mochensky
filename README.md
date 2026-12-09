@@ -118,7 +118,7 @@ I write all kinds of things: backends, bots, websites, apps, game mods and small
 ## Listening
 
 <div align="center">
-  <img width="100%" src="https://raw.githubusercontent.com/mochensky/mochensky/output/listening.svg" alt="Listening on Spotify" />
+  <img width="100%" src="https://spotify-now-playing.mochensky.workers.dev/" alt="Listening on Spotify" />
 </div>
 
 ## Activity

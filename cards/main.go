@@ -67,18 +67,6 @@ func main() {
 		return drawStatsSection(cal, p, now), nil
 	})
 
-	if sp := spotifyFromEnv(); sp != nil {
-		run("listening.svg", func() (string, error) {
-			l, err := sp.listening()
-			if err != nil {
-				return "", err
-			}
-			return drawListening(l), nil
-		})
-	} else {
-		log.Print("listening.svg: Spotify secrets are not set, skipping")
-	}
-
 	for _, key := range []string{"telegram", "discord", "youtube", "modrinth"} {
 		run("badge-"+key+".svg", func() (string, error) { return drawBadge(key), nil })
 	}
