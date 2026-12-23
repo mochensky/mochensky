@@ -61,32 +61,47 @@ func (g *github) lines(now time.Time) ([]lineDay, error) {
 	}
 	since := out[0].Date.AddDate(0, 0, -1).Format(time.RFC3339)
 
-	var res struct {
-		User struct {
-			Repos struct {
-				Nodes []struct {
-					Name   string         `json:"name"`
-					Branch *commitHistory `json:"defaultBranchRef"`
-				} `json:"nodes"`
-			} `json:"repositories"`
-		} `json:"user"`
+	type repo struct {
+		Name   string         `json:"name"`
+		Branch *commitHistory `json:"defaultBranchRef"`
 	}
-	err := g.query(`query($login: String!, $since: GitTimestamp!) {
+	var repos []repo
+	// a few repositories at a time, all of them at once can time out
+	for after := (*string)(nil); ; {
+		var res struct {
+			User struct {
+				Repos struct {
+					Page struct {
+						More bool   `json:"hasNextPage"`
+						End  string `json:"endCursor"`
+					} `json:"pageInfo"`
+					Nodes []repo `json:"nodes"`
+				} `json:"repositories"`
+			} `json:"user"`
+		}
+		err := g.query(`query($login: String!, $since: GitTimestamp!, $after: String) {
   user(login: $login) {
-    repositories(first: 100, ownerAffiliations: OWNER, isFork: false, orderBy: {field: PUSHED_AT, direction: DESC}) {
+    repositories(first: 8, after: $after, ownerAffiliations: OWNER, isFork: false, orderBy: {field: CREATED_AT, direction: DESC}) {
+      pageInfo { hasNextPage endCursor }
       nodes {
         name
-        defaultBranchRef { target { ... on Commit { history(first: 100, since: $since) {`+historyFields+` } } } }
+        defaultBranchRef { target { ... on Commit { history(first: 50, since: $since) {`+historyFields+` } } } }
       }
     }
   }
-}`, map[string]any{"login": githubUser, "since": since}, &res)
-	if err != nil {
-		return nil, err
+}`, map[string]any{"login": githubUser, "since": since, "after": after}, &res)
+		if err != nil {
+			return nil, err
+		}
+		repos = append(repos, res.User.Repos.Nodes...)
+		if !res.User.Repos.Page.More {
+			break
+		}
+		after = &res.User.Repos.Page.End
 	}
 
 	seen := map[string]bool{}
-	for _, r := range res.User.Repos.Nodes {
+	for _, r := range repos {
 		for branch := r.Branch; branch != nil; {
 			h := branch.Target.History
 			for _, c := range h.Nodes {
@@ -112,7 +127,7 @@ func (g *github) lines(now time.Time) ([]lineDay, error) {
 			}
 			err := g.query(`query($login: String!, $name: String!, $since: GitTimestamp!, $after: String!) {
   repository(owner: $login, name: $name) {
-    defaultBranchRef { target { ... on Commit { history(first: 100, since: $since, after: $after) {`+historyFields+` } } } }
+    defaultBranchRef { target { ... on Commit { history(first: 50, since: $since, after: $after) {`+historyFields+` } } } }
   }
 }`, map[string]any{"login": githubUser, "name": r.Name, "since": since, "after": h.Page.End}, &next)
 			if err != nil {

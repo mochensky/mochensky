@@ -13,11 +13,22 @@ type github struct {
 	token string
 }
 
+// query retries when GitHub itself fails, which heavy queries hit now and then
 func (g *github) query(q string, vars map[string]any, out any) error {
+	for try := 1; ; try++ {
+		retry, err := g.queryOnce(q, vars, out)
+		if err == nil || !retry || try == 4 {
+			return err
+		}
+		time.Sleep(time.Duration(try) * 2 * time.Second)
+	}
+}
+
+func (g *github) queryOnce(q string, vars map[string]any, out any) (retry bool, err error) {
 	body, _ := json.Marshal(map[string]any{"query": q, "variables": vars})
 	req, err := http.NewRequest("POST", "https://api.github.com/graphql", bytes.NewReader(body))
 	if err != nil {
-		return err
+		return false, err
 	}
 	if g.token != "" {
 		req.Header.Set("Authorization", "bearer "+g.token)
@@ -25,11 +36,11 @@ func (g *github) query(q string, vars map[string]any, out any) error {
 	req.Header.Set("Content-Type", "application/json")
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
-		return err
+		return true, err
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("github graphql: %s", resp.Status)
+		return resp.StatusCode >= 500, fmt.Errorf("github graphql: %s", resp.Status)
 	}
 	var env struct {
 		Data   json.RawMessage `json:"data"`
@@ -38,12 +49,12 @@ func (g *github) query(q string, vars map[string]any, out any) error {
 		} `json:"errors"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&env); err != nil {
-		return err
+		return true, err
 	}
 	if len(env.Errors) > 0 {
-		return fmt.Errorf("github graphql: %s", env.Errors[0].Message)
+		return false, fmt.Errorf("github graphql: %s", env.Errors[0].Message)
 	}
-	return json.Unmarshal(env.Data, out)
+	return false, json.Unmarshal(env.Data, out)
 }
 
 type day struct {
