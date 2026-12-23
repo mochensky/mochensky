@@ -11,7 +11,7 @@ import (
 const (
 	linesDays  = 90
 	linesTop   = 78.0
-	linesPlotH = 220.0
+	linesPlotH = 300.0
 	addColor   = "#2ea043"
 	delColor   = "#da3633"
 )
@@ -205,12 +205,12 @@ func drawLines(days []lineDay) string {
 	// grid
 	grid := func(y float64, label, color string) {
 		fmt.Fprintf(&b, `<line x1="%g" y1="%.1f" x2="%g" y2="%.1f" stroke="%s"/>`, gridX, y, contribW-pad, y, color)
-		fmt.Fprintf(&b, `<text class="t" x="%g" y="%.1f" font-size="11" text-anchor="end" fill="%s">%s</text>`, gridX-6, y+4, mutedColor, label)
+		fmt.Fprintf(&b, `<text class="t" x="%g" y="%.1f" font-size="12" text-anchor="end" fill="%s">%s</text>`, gridX-8, y+4, mutedColor, label)
 	}
 	scale := func(top int, dir float64) {
 		grid(base+dir*log(top)*unit, short(top), bgMuted)
 		// leave out a step whose label would touch the last one
-		for n := 10; (log(top)-log(n))*unit >= 12; n *= 10 {
+		for n := 10; (log(top)-log(n))*unit >= 18; n *= 10 {
 			grid(base+dir*log(n)*unit, short(n), bgMuted)
 		}
 	}
@@ -263,8 +263,8 @@ func drawLines(days []lineDay) string {
 		}
 		labeled = append(labeled, best)
 		x := min(gridX+(float64(best)+.5)*step, contribW-pad-14)
-		fmt.Fprintf(&b, `<text class="t" x="%.1f" y="%.1f" font-size="11" font-weight="600" text-anchor="middle" fill="%s" stroke="%s" stroke-width="3" paint-order="stroke">%s</text>`,
-			x, base-log(days[best].Added)*unit-6, fgColor, bgColor, short(days[best].Added))
+		fmt.Fprintf(&b, `<text class="t" x="%.1f" y="%.1f" font-size="12" font-weight="600" text-anchor="middle" fill="%s" stroke="%s" stroke-width="8" stroke-linejoin="round" paint-order="stroke">%s</text>`,
+			x, base-log(days[best].Added)*unit-7, fgColor, bgColor, short(days[best].Added))
 	}
 
 	// a date under every Monday, every other week
