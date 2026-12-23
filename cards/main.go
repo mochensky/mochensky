@@ -29,6 +29,11 @@ func main() {
 		log.Fatal(err)
 	}
 	gh := &github{token: os.Getenv("GITHUB_TOKEN")}
+	// a token that also reads private repositories, only used to count lines
+	private := gh
+	if t := os.Getenv("LINES_TOKEN"); t != "" {
+		private = &github{token: t}
+	}
 	now := time.Now().UTC()
 
 	failed := false
@@ -64,7 +69,7 @@ func main() {
 		if err != nil {
 			return "", err
 		}
-		lines, err := gh.lines(now)
+		lines, err := private.lines(now)
 		if err != nil {
 			return "", err
 		}

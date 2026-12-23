@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"math"
 	"strings"
@@ -49,7 +50,7 @@ const historyFields = `
   pageInfo { hasNextPage endCursor }
   nodes { oid additions deletions parents { totalCount } author { date user { login } } }`
 
-// lines sums added and deleted lines per day over every public repository
+// lines sums added and deleted lines per day over every own repository the token can see
 func (g *github) lines(now time.Time) ([]lineDay, error) {
 	today := now.Truncate(24 * time.Hour)
 	out := make([]lineDay, linesDays)
@@ -72,7 +73,7 @@ func (g *github) lines(now time.Time) ([]lineDay, error) {
 	}
 	err := g.query(`query($login: String!, $since: GitTimestamp!) {
   user(login: $login) {
-    repositories(first: 100, privacy: PUBLIC, ownerAffiliations: OWNER, isFork: false, orderBy: {field: PUSHED_AT, direction: DESC}) {
+    repositories(first: 100, ownerAffiliations: OWNER, isFork: false, orderBy: {field: PUSHED_AT, direction: DESC}) {
       nodes {
         name
         defaultBranchRef { target { ... on Commit { history(first: 100, since: $since) {`+historyFields+` } } } }
@@ -115,7 +116,8 @@ func (g *github) lines(now time.Time) ([]lineDay, error) {
   }
 }`, map[string]any{"login": githubUser, "name": r.Name, "since": since, "after": h.Page.End}, &next)
 			if err != nil {
-				return nil, fmt.Errorf("%s: %w", r.Name, err)
+				// the log is public, so it must not name a private repository
+				return nil, errors.New("could not load older commits of a repository")
 			}
 			branch = next.Repo.Branch
 		}
@@ -249,7 +251,7 @@ func drawLines(days []lineDay) string {
 	}
 	footY := height - 16
 	fmt.Fprintf(&b, `<text class="t" x="%g" y="%g" font-size="12" fill="%s">%s - %s</text>`, gridX, footY, mutedColor, days[0].Date.Format("Jan 2, 2006"), days[len(days)-1].Date.Format("Jan 2, 2006"))
-	fmt.Fprintf(&b, `<text class="t" x="%g" y="%g" font-size="12" text-anchor="end" fill="%s">Public repositories, log scale</text>`, contribW-pad, footY, mutedColor)
+	fmt.Fprintf(&b, `<text class="t" x="%g" y="%g" font-size="12" text-anchor="end" fill="%s">Public and private repositories, log scale</text>`, contribW-pad, footY, mutedColor)
 	b.WriteString(`</svg>`)
 	return b.String()
 }
