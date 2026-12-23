@@ -131,6 +131,6 @@ I write all kinds of things: backends, bots, websites, apps, game mods and small
 
 <div align="center">
 
-<img width="100%" src="https://raw.githubusercontent.com/mochensky/mochensky/output/stats.svg" alt="Contributions, streaks, stats and languages" />
+<img width="100%" src="https://raw.githubusercontent.com/mochensky/mochensky/output/stats.svg" alt="Contributions, lines of code per day, streaks, stats and languages" />
 
 </div>

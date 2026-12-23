@@ -64,7 +64,11 @@ func main() {
 		if err != nil {
 			return "", err
 		}
-		return drawStatsSection(cal, p, now), nil
+		lines, err := gh.lines(now)
+		if err != nil {
+			return "", err
+		}
+		return drawStatsSection(cal, lines, p, now), nil
 	})
 
 	for _, key := range []string{"telegram", "discord", "youtube", "modrinth"} {

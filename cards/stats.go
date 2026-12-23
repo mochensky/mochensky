@@ -120,10 +120,10 @@ func drawLanguages(p *profile) string {
 	return b.String()
 }
 
-// drawStatsSection stacks the contribution calendar, the streak cards and the
+// drawStatsSection stacks the contribution calendar, the lines chart, the streak cards and the
 // overview and languages cards into one image, so all of them line up exactly
-func drawStatsSection(cal *calendar, p *profile, now time.Time) string {
-	parts := []string{drawContributions(cal, now), drawStreaks(cal)}
+func drawStatsSection(cal *calendar, lines []lineDay, p *profile, now time.Time) string {
+	parts := []string{drawContributions(cal, now), drawLines(lines), drawStreaks(cal)}
 	var row strings.Builder
 	fmt.Fprintf(&row, `<svg xmlns="http://www.w3.org/2000/svg" width="%g" height="%g">`, contribW, smallH)
 	fmt.Fprintf(&row, `<svg x="0" y="0" width="%g" height="%g">%s</svg>`, smallW, smallH, inner(drawStats(p)))
