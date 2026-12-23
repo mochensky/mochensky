@@ -267,17 +267,11 @@ func drawLines(days []lineDay) string {
 			x, base-log(days[best].Added)*unit-7, fgColor, bgColor, short(days[best].Added))
 	}
 
-	// a date under every Monday, every other week
+	// a date every two weeks, counted back from today
 	axisY := linesTop + linesPlotH + 20
-	mondays := 0
-	for i, d := range days {
-		if d.Date.Weekday() != time.Monday {
-			continue
-		}
-		if mondays%2 == 0 && i < len(days)-3 {
-			fmt.Fprintf(&b, `<text class="t" x="%.1f" y="%g" font-size="12" text-anchor="middle" fill="%s">%s</text>`, max(gridX+(float64(i)+.5)*step, gridX+16), axisY, fgColor, d.Date.Format("Jan 2"))
-		}
-		mondays++
+	for i := len(days) - 1; i >= 0; i -= 14 {
+		x := min(max(gridX+(float64(i)+.5)*step, gridX+18), contribW-pad-18)
+		fmt.Fprintf(&b, `<text class="t" x="%.1f" y="%g" font-size="12" text-anchor="middle" fill="%s">%s</text>`, x, axisY, fgColor, days[i].Date.Format("Jan 2"))
 	}
 	footY := height - 16
 	fmt.Fprintf(&b, `<text class="t" x="%g" y="%g" font-size="12" fill="%s">%s - %s</text>`, gridX, footY, mutedColor, days[0].Date.Format("Jan 2, 2006"), days[len(days)-1].Date.Format("Jan 2, 2006"))
