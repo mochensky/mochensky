@@ -142,16 +142,28 @@ func short(n int) string {
 	return fmt.Sprint(n)
 }
 
+// ceiling rounds n up to 1, 2 or 5 times a power of ten, where the axis ends
+func ceiling(n int) int {
+	for p := 10; ; p *= 10 {
+		for _, c := range []int{p, 2 * p, 5 * p} {
+			if n <= c {
+				return c
+			}
+		}
+	}
+}
+
 // drawLines renders added lines above the baseline and deleted ones below it.
 // The scale is logarithmic, so a huge import does not flatten the other days.
 func drawLines(days []lineDay) string {
 	height := linesTop + linesPlotH + 58
-	added, maxAdd, maxDel := 0, 10, 10
+	added, maxAdd, maxDel := 0, 0, 0
 	for _, d := range days {
 		added += d.Added
 		maxAdd = max(maxAdd, d.Added)
 		maxDel = max(maxDel, d.Deleted)
 	}
+	maxAdd, maxDel = ceiling(maxAdd), ceiling(maxDel)
 	log := func(n int) float64 { return math.Log10(float64(n) + 1) }
 	unit := linesPlotH / (log(maxAdd) + log(maxDel))
 	base := linesTop + log(maxAdd)*unit
@@ -180,12 +192,15 @@ func drawLines(days []lineDay) string {
 		fmt.Fprintf(&b, `<line x1="%g" y1="%.1f" x2="%g" y2="%.1f" stroke="%s"/>`, gridX, y, contribW-pad, y, color)
 		fmt.Fprintf(&b, `<text class="t" x="%g" y="%.1f" font-size="11" text-anchor="end" fill="%s">%s</text>`, gridX-6, y+4, mutedColor, label)
 	}
-	for n := 10; n <= maxAdd; n *= 10 {
-		grid(base-log(n)*unit, short(n), bgMuted)
+	scale := func(top int, dir float64) {
+		grid(base+dir*log(top)*unit, short(top), bgMuted)
+		// leave out a step whose label would touch the last one
+		for n := 10; (log(top)-log(n))*unit >= 12; n *= 10 {
+			grid(base+dir*log(n)*unit, short(n), bgMuted)
+		}
 	}
-	for n := 10; n <= maxDel; n *= 10 {
-		grid(base+log(n)*unit, short(n), bgMuted)
-	}
+	scale(maxAdd, -1)
+	scale(maxDel, 1)
 
 	// bars, rounded at the data end only
 	var bars strings.Builder
@@ -251,7 +266,6 @@ func drawLines(days []lineDay) string {
 	}
 	footY := height - 16
 	fmt.Fprintf(&b, `<text class="t" x="%g" y="%g" font-size="12" fill="%s">%s - %s</text>`, gridX, footY, mutedColor, days[0].Date.Format("Jan 2, 2006"), days[len(days)-1].Date.Format("Jan 2, 2006"))
-	fmt.Fprintf(&b, `<text class="t" x="%g" y="%g" font-size="12" text-anchor="end" fill="%s">Public and private repositories, log scale</text>`, contribW-pad, footY, mutedColor)
 	b.WriteString(`</svg>`)
 	return b.String()
 }
