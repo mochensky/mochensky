@@ -302,14 +302,10 @@ func (g *github) profile() (*profile, error) {
 	}
 	sort.Slice(p.Languages, func(i, j int) bool { return p.Languages[i].Size > p.Languages[j].Size })
 
-	p.Commits, err = g.commitCount()
-	if err != nil {
-		return nil, err
-	}
 	return p, nil
 }
 
-// commitCount counts every public commit authored by the user, across all repositories
+// commitCount counts every commit authored by the user, across all repositories the token can see
 func (g *github) commitCount() (int, error) {
 	req, err := http.NewRequest("GET", "https://api.github.com/search/commits?per_page=1&q=author:"+githubUser, nil)
 	if err != nil {

@@ -29,7 +29,7 @@ func main() {
 		log.Fatal(err)
 	}
 	gh := &github{token: os.Getenv("GITHUB_TOKEN")}
-	// a token that also reads private repositories, only used to count lines
+	// a token that also reads private repositories, only used to count lines and commits
 	private := gh
 	if t := os.Getenv("LINES_TOKEN"); t != "" {
 		private = &github{token: t}
@@ -66,6 +66,10 @@ func main() {
 			return "", err
 		}
 		p, err := gh.profile()
+		if err != nil {
+			return "", err
+		}
+		p.Commits, err = private.commitCount()
 		if err != nil {
 			return "", err
 		}
